@@ -1,0 +1,10 @@
+{
+  "name": "shopsense-platform",
+  "version": "1.0.0",
+  "description": "ShopSense Multi-Vendor E-Commerce Analytics Platform",
+  "scripts": {
+    "start": "cd frontend && npm run dev",
+    "dev": "cd frontend && npm run dev",
+    "open": "cd frontend && npm run dev"
+  }
+}

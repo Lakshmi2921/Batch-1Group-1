@@ -1,0 +1,600 @@
+{
+  "info": {
+    "_postman_id": "shopsense-m2-full-collection",
+    "name": "ShopSense API – Milestone 2 Complete Collection",
+    "description": "Complete API test collection for ShopSense Multi-Vendor E-Commerce Analytics Platform.\n\nIncludes:\n- Authentication\n- Vendor Management\n- Product Management\n- Inventory Intelligence\n- Customer Analytics & Segmentation\n- AI Recommendation Engine\n- Forecast Engine (≥80% accuracy)\n- Validation Endpoints\n\nSet BASE_URL variable to http://localhost:5000 and AI_URL to http://localhost:8000",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:5000", "type": "string" },
+    { "key": "AI_URL", "value": "http://localhost:8000", "type": "string" },
+    { "key": "TOKEN", "value": "", "type": "string" },
+    { "key": "VENDOR_ID", "value": "", "type": "string" },
+    { "key": "CUSTOMER_ID", "value": "", "type": "string" },
+    { "key": "PRODUCT_ID", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/health",
+            "description": "Check if the backend API is operational"
+          }
+        },
+        {
+          "name": "AI Service Health",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/api/health",
+            "description": "Check if the AI/ML Flask service is operational"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Vendor",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Vendor\",\n  \"email\": \"vendor@shopsense.com\",\n  \"password\": \"Secure123!\",\n  \"businessName\": \"Test Electronics Ltd\",\n  \"userType\": \"vendor\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Vendor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const res = pm.response.json();", "if(res.token) pm.collectionVariables.set('TOKEN', res.token);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendor@shopsense.com\",\n  \"password\": \"Secure123!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/auth/forgot-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"email\": \"vendor@shopsense.com\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendors",
+      "item": [
+        {
+          "name": "Get All Vendors",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/vendors?page=1&limit=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Approve Vendor",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/vendors/{{VENDOR_ID}}/approve",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Suspend Vendor",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/vendors/{{VENDOR_ID}}/suspend",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"reason\": \"Policy violation\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/api/products?status=active&page=1&limit=20",
+              "query": [
+                { "key": "status", "value": "active" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/api/products?search=headphones&minPrice=50&maxPrice=500&sort=price_asc",
+              "query": [
+                { "key": "search", "value": "headphones" },
+                { "key": "minPrice", "value": "50" },
+                { "key": "maxPrice", "value": "500" },
+                { "key": "sort", "value": "price_asc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/products",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Wireless Bluetooth Headphones Pro\",\n  \"description\": \"Premium noise-cancelling headphones with 30hr battery\",\n  \"sku\": \"ELEC-WH-PRO-001\",\n  \"price\": 249.99,\n  \"stock\": 100,\n  \"brand\": \"SoundMax\",\n  \"tags\": [\"wireless\", \"bluetooth\", \"audio\"]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Product",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/products/{{PRODUCT_ID}}"
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/products/{{PRODUCT_ID}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"price\": 229.99, \"stock\": 150, \"status\": \"active\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "List Inventory",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/inventory?page=1&limit=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Low Stock Alerts",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/inventory/alerts/low-stock",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Update Stock (Inbound)",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/inventory/{{PRODUCT_ID}}/stock",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"quantity\": 50, \"type\": \"inbound\", \"notes\": \"Weekly restock\" }"
+            }
+          }
+        },
+        {
+          "name": "Update Stock (Outbound)",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/inventory/{{PRODUCT_ID}}/stock",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"quantity\": 10, \"type\": \"outbound\", \"reference\": \"ORDER-001\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI – Inventory Forecast",
+      "item": [
+        {
+          "name": "Trigger AI Forecast",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/forecast/trigger",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "description": "Triggers AI inventory forecasting. Target: accuracy ≥ 80%"
+          }
+        },
+        {
+          "name": "Get Forecasts",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/forecast?period=weekly",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Validate Forecast Model (AI Service)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/api/ai/validate/forecast",
+            "description": "Validates InventoryForecaster model. Expected: accuracy ≥ 80%, status = PASS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/customers?page=1&limit=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Filter by Segment",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/customers?segment=premium",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Customer Analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/customers/analytics",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "description": "Returns CLV, retention rate, churn risk, segment distribution"
+          }
+        },
+        {
+          "name": "Customer Lifetime Value",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/customers/{{CUSTOMER_ID}}/lifetime-value",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Track Customer Activity",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/customers/{{CUSTOMER_ID}}/track-activity",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"type\": \"browse\", \"productId\": \"{{PRODUCT_ID}}\", \"duration\": 45, \"device\": \"mobile\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI – Customer Segmentation",
+      "item": [
+        {
+          "name": "Trigger Segmentation",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/customers/segment",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "description": "Runs K-Means clustering. Target: quality ≥ 85%"
+          }
+        },
+        {
+          "name": "Validate Segmentation Model (AI Service)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/api/ai/validate/segmentation",
+            "description": "Expected: quality_pct ≥ 85%, silhouette ≥ 0.85, status = PASS"
+          }
+        },
+        {
+          "name": "Churn Prediction (AI Service)",
+          "request": {
+            "method": "POST",
+            "url": "{{AI_URL}}/api/ai/churn-prediction",
+            "description": "Runs Logistic Regression churn prediction on all customers"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI – Recommendations",
+      "item": [
+        {
+          "name": "Get Personalized Recommendations",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/recommendations/products?customerId={{CUSTOMER_ID}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "description": "Hybrid recommendations: content-based + collaborative + trending"
+          }
+        },
+        {
+          "name": "Get Trending Products",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/recommendations/trending"
+          }
+        },
+        {
+          "name": "Frequently Bought Together",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/recommendations/frequently-bought/{{PRODUCT_ID}}"
+          }
+        },
+        {
+          "name": "Trigger AI Recommendation Sync",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/recommendations/trigger",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }],
+            "description": "Sync AI recommendations for all customers. Target: relevance ≥ 75%"
+          }
+        },
+        {
+          "name": "Validate Recommendation Model (AI Service)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/api/ai/validate/recommendations",
+            "description": "Expected: relevance_pct ≥ 75%, precision > 0.75, status = PASS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI – Validation Summary",
+      "item": [
+        {
+          "name": "Overall AI Validation Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/api/ai/validate/summary",
+            "description": "Returns status of all 3 AI models. Expected: overallStatus = ALL_PASS"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics & Reports",
+      "item": [
+        {
+          "name": "Sales Analytics",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/analytics/sales",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Revenue by Category",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/analytics/revenue-by-category",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Dashboard KPIs",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/dashboard",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Export Sales Report (PDF)",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/reports/export?format=pdf",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Export Sales Report (CSV)",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/reports/export?format=csv",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/orders?page=1&limit=20",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/orders",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [{ \"product\": \"{{PRODUCT_ID}}\", \"quantity\": 2, \"price\": 199.99 }],\n  \"paymentMethod\": \"credit_card\",\n  \"shippingAddress\": {\n    \"name\": \"John Doe\",\n    \"street\": \"123 Main St\",\n    \"city\": \"New York\",\n    \"zipCode\": \"10001\",\n    \"country\": \"US\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/orders/ORDER_ID/cancel",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{TOKEN}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"reason\": \"Changed my mind\" }"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get Platform Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/admin/stats",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        },
+        {
+          "name": "Get Pending Vendors",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/admin/vendors/pending",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "FastAPI Analytics (Port 8000)",
+      "item": [
+        {
+          "name": "FastAPI Register Vendor (POST /vendors/)",
+          "request": {
+            "method": "POST",
+            "url": "{{AI_URL}}/vendors/",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"Test Vendor\",\n  \"contactEmail\": \"test@vendor.com\"\n}"
+            },
+            "description": "Registers new vendor in FastAPI microservice returning status HTTP 201"
+          }
+        },
+        {
+          "name": "FastAPI List Vendors (GET /vendors/)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/vendors/",
+            "description": "Get list of registered vendors (returns JSON list)"
+          }
+        },
+        {
+          "name": "FastAPI Vendor Rankings (GET /vendors/rankings)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/vendors/rankings",
+            "description": "Get composite vendor benchmarking and ranking statistics"
+          }
+        },
+        {
+          "name": "FastAPI Revenue Analytics (GET /analytics/revenue)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/analytics/revenue",
+            "description": "Get GMV, net profit, profit margins, and growth metrics"
+          }
+        },
+        {
+          "name": "FastAPI Demand Forecast (GET /forecasting/predict)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/forecasting/predict?days_ahead=7",
+            "description": "Generate ML demand forecast, safety stock, and reorder point predictions"
+          }
+        },
+        {
+          "name": "FastAPI Customer Intelligence (GET /customers/)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/customers/",
+            "description": "Get K-Means customer RFM segmentation and CLV metrics"
+          }
+        },
+        {
+          "name": "FastAPI BI Dashboard (GET /bi/dashboard)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/bi/dashboard",
+            "description": "Get BI KPI card summaries"
+          }
+        },
+        {
+          "name": "FastAPI Export CSV (GET /bi/export)",
+          "request": {
+            "method": "GET",
+            "url": "{{AI_URL}}/bi/export?format=csv",
+            "description": "Export BI report in CSV format"
+          }
+        }
+      ]
+    }
+  ]
+}

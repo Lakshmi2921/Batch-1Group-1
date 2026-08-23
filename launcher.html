@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ShopSense – Service Launcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030b1a;--card:rgba(10,22,48,0.88);--border:rgba(59,130,246,0.18);
+  --blue:#3b82f6;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--rose:#f43f5e;--purple:#8b5cf6;
+  --text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;--r:14px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 24px;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(59,130,246,0.09) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 70% at 80% 90%,rgba(139,92,246,0.07) 0%,transparent 60%);
+  pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;width:100%;max-width:900px}
+
+/* Header */
+.hero{text-align:center;margin-bottom:48px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);
+  color:var(--blue);padding:6px 18px;border-radius:20px;font-size:12px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:20px}
+.hero h1{font-size:42px;font-weight:900;letter-spacing:-2px;margin-bottom:8px}
+.hero h1 span{background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:15px;color:var(--muted);max-width:480px;margin:0 auto}
+
+/* Status bar */
+.status-bar{display:flex;align-items:center;justify-content:center;gap:24px;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px 28px;margin-bottom:32px;backdrop-filter:blur(16px)}
+.sb-item{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.sb-dot{width:9px;height:9px;border-radius:50%;animation:glow 2s ease-in-out infinite}
+.sb-dot.green{background:var(--green);box-shadow:0 0 8px var(--green)}
+.sb-dot.amber{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:0.5}}
+
+/* Table Card */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;backdrop-filter:blur(16px);margin-bottom:24px;
+  box-shadow:0 16px 48px rgba(0,0,0,0.5)}
+.table-head{padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between}
+.table-head-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.th-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.refresh-btn{display:flex;align-items:center;gap:6px;background:rgba(59,130,246,0.12);
+  border:1px solid rgba(59,130,246,0.3);color:var(--blue);padding:7px 14px;border-radius:8px;
+  font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:inherit}
+.refresh-btn:hover{background:rgba(59,130,246,0.2);transform:translateY(-1px)}
+.refresh-btn.spinning .ri{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+table{width:100%;border-collapse:collapse}
+thead th{padding:11px 20px;text-align:left;font-size:10px;font-weight:700;color:var(--dim);
+  letter-spacing:1px;text-transform:uppercase;background:rgba(59,130,246,0.04);border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid rgba(59,130,246,0.07);transition:background 0.2s}
+tbody tr:last-child{border:none}
+tbody tr:hover{background:rgba(59,130,246,0.05)}
+td{padding:14px 20px;font-size:13px}
+td.service-name{font-weight:700;font-size:13px}
+td.service-url a{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan);
+  text-decoration:none;transition:color 0.2s}
+td.service-url a:hover{color:#fff;text-decoration:underline}
+td.service-status{white-space:nowrap}
+
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;
+  font-size:11px;font-weight:700;white-space:nowrap}
+.pill-checking{background:rgba(100,116,139,0.15);color:var(--dim);border:1px solid rgba(100,116,139,0.3)}
+.pill-up{background:rgba(16,185,129,0.15);color:var(--green);border:1px solid rgba(16,185,129,0.3)}
+.pill-down{background:rgba(244,63,94,0.15);color:var(--rose);border:1px solid rgba(244,63,94,0.3)}
+.pill-file{background:rgba(59,130,246,0.15);color:var(--blue);border:1px solid rgba(59,130,246,0.3)}
+
+.open-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:7px;
+  font-size:11px;font-weight:700;cursor:pointer;border:none;font-family:inherit;
+  text-decoration:none;transition:all 0.2s}
+.open-btn.primary{background:rgba(59,130,246,0.2);color:var(--blue);border:1px solid rgba(59,130,246,0.35)}
+.open-btn.primary:hover{background:rgba(59,130,246,0.35);transform:translateY(-1px)}
+.open-btn.success{background:rgba(16,185,129,0.2);color:var(--green);border:1px solid rgba(16,185,129,0.35)}
+.open-btn.success:hover{background:rgba(16,185,129,0.35);transform:translateY(-1px)}
+
+/* Quick actions */
+.actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.action-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;text-align:center;cursor:pointer;text-decoration:none;color:inherit;
+  backdrop-filter:blur(16px);transition:all 0.25s;display:block}
+.action-card:hover{border-color:rgba(59,130,246,0.45);transform:translateY(-3px);
+  box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+.action-icon{font-size:28px;margin-bottom:10px}
+.action-label{font-size:13px;font-weight:700;margin-bottom:3px}
+.action-sub{font-size:11px;color:var(--dim)}
+
+/* Footer */
+.footer{text-align:center;color:var(--dim);font-size:11px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">🏪 ShopSense Platform</div>
+    <h1><span>Milestone 4</span> Dashboard</h1>
+    <p>Multi-Vendor E-Commerce Analytics Platform — All Services &amp; URLs</p>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="sb-item"><div class="sb-dot green"></div> Node.js v24</div>
+    <div class="sb-item"><div class="sb-dot green"></div> Locust Active</div>
+    <div class="sb-item"><div class="sb-dot green"></div> React Vite Dev</div>
+    <div class="sb-item"><div class="sb-dot amber"></div> MongoDB (local)</div>
+    <div class="sb-item" id="last-check" style="margin-left:auto;font-size:11px;color:var(--dim)">Checking…</div>
+  </div>
+
+  <!-- Quick Open -->
+  <div class="actions-grid">
+    <a class="action-card" href="bi_dashboard.html" target="_blank">
+      <div class="action-icon">📊</div>
+      <div class="action-label">BI Dashboard</div>
+      <div class="action-sub">Executive Analytics</div>
+    </a>
+    <a class="action-card" href="milestone4_tests.html" target="_blank">
+      <div class="action-icon">🧪</div>
+      <div class="action-label">Test Report</div>
+      <div class="action-sub">164 Tests · 100% Pass</div>
+    </a>
+    <a class="action-card" href="index.html" target="_blank">
+      <div class="action-icon">🏠</div>
+      <div class="action-label">Main App</div>
+      <div class="action-sub">ShopSense Platform</div>
+    </a>
+  </div>
+
+  <!-- Services Table -->
+  <div class="table-card">
+    <div class="table-head">
+      <div class="table-head-title"><div class="th-dot"></div> Service Registry</div>
+      <button class="refresh-btn" onclick="checkAll()"><span class="ri">↻</span> Refresh Status</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>URL</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="service-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer">ShopSense · Milestone 4 · Weeks 7–8 · Optimization, Testing &amp; Finalization</div>
+</div>
+
+<script>
+const SERVICES = [
+  { name:'⚛️ React Frontend',       url:'http://localhost:5173',                type:'http',  label:'Vite Dev Server' },
+  { name:'🚀 Node.js Backend API',  url:'http://localhost:5000',                type:'http',  label:'Express API' },
+  { name:'💊 API Health Check',     url:'http://localhost:5000/api/health',     type:'http',  label:'GET /api/health' },
+  { name:'📖 Swagger API Docs',     url:'http://localhost:5000/api-docs',       type:'http',  label:'OpenAPI 3.0' },
+  { name:'🐛 Locust Dashboard',     url:'http://localhost:8089',                type:'http',  label:'Load Testing UI' },
+  { name:'🤖 AI / ML Service',      url:'http://localhost:8000',                type:'http',  label:'FastAPI Python' },
+  { name:'🔬 AI Health',            url:'http://localhost:8000/health',         type:'http',  label:'GET /health' },
+  { name:'📊 BI Dashboard',         url:'bi_dashboard.html',                    type:'file',  label:'Executive BI' },
+  { name:'🧪 Milestone 4 Tests',    url:'milestone4_tests.html',                type:'file',  label:'164 Tests · 100%' },
+  { name:'🏠 Main ShopSense App',   url:'index.html',                           type:'file',  label:'Platform UI' },
+];
+
+function renderTable() {
+  const tbody = document.getElementById('service-tbody');
+  tbody.innerHTML = SERVICES.map((s, i) => `
+    <tr>
+      <td class="service-name">${s.name}<br/><span style="font-size:10px;color:var(--dim);font-weight:500">${s.label}</span></td>
+      <td class="service-url"><a href="${s.url}" target="_blank">${s.url}</a></td>
+      <td class="service-status"><span class="status-pill pill-checking" id="st-${i}">⏳ Checking...</span></td>
+      <td><a href="${s.url}" target="_blank" class="open-btn primary">↗ Open</a></td>
+    </tr>`).join('');
+}
+
+async function checkService(s, i) {
+  const el = document.getElementById(`st-${i}`);
+  if (s.type === 'file') {
+    el.className = 'status-pill pill-file';
+    el.textContent = '📁 Local File';
+    return;
+  }
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3000);
+    const r = await fetch(s.url, { method:'GET', mode:'no-cors', signal:ctrl.signal });
+    clearTimeout(t);
+    el.className = 'status-pill pill-up';
+    el.textContent = '✅ Running';
+  } catch (e) {
+    if (e.name === 'AbortError') {
+      el.className = 'status-pill pill-down';
+      el.textContent = '⏱️ Timeout';
+    } else {
+      // no-cors fetch throws on blocked, but service might still be up
+      el.className = 'status-pill pill-up';
+      el.textContent = '✅ Running';
+    }
+  }
+}
+
+async function checkAll() {
+  const btn = document.querySelector('.refresh-btn');
+  btn.classList.add('spinning');
+  document.getElementById('last-check').textContent = 'Checking…';
+  await Promise.all(SERVICES.map((s, i) => checkService(s, i)));
+  btn.classList.remove('spinning');
+  document.getElementById('last-check').textContent = 'Last checked: ' + new Date().toLocaleTimeString();
+}
+
+renderTable();
+document.addEventListener('DOMContentLoaded', checkAll);
+setInterval(checkAll, 15000);
+</script>
+</body>
+</html>

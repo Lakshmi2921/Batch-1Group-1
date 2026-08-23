@@ -1,0 +1,73 @@
+config:
+  target: "http://localhost:5000"
+  phases:
+    - duration: 60
+      arrivalRate: 5
+      name: "Warm-up phase"
+    - duration: 120
+      arrivalRate: 20
+      rampTo: 100
+      name: "Ramp-up load simulation (1,000+ virtual users)"
+    - duration: 60
+      arrivalRate: 100
+      name: "Sustained peak load testing"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+  ensure:
+    maxErrorRate: 1
+    p95: 500  # 95th percentile response time must be < 500ms
+
+scenarios:
+  - name: "Vendor Analytics & Dashboard Flow"
+    flow:
+      - get:
+          url: "/api/health"
+      - post:
+          url: "/api/auth/vendor/login"
+          json:
+            email: "apex.electronics@vendor.com"
+            password: "VendorPassword123!"
+          capture:
+            - json: "$.data.token"
+              as: "vendorToken"
+      - get:
+          url: "/api/analytics/sales"
+          headers:
+            Authorization: "Bearer {{ vendorToken }}"
+      - get:
+          url: "/api/analytics/sales/summary"
+          headers:
+            Authorization: "Bearer {{ vendorToken }}"
+      - get:
+          url: "/api/analytics/sales/heatmap"
+          headers:
+            Authorization: "Bearer {{ vendorToken }}"
+
+  - name: "Customer Browsing & Recommendation Flow"
+    flow:
+      - get:
+          url: "/api/products"
+      - get:
+          url: "/api/recommendations"
+      - get:
+          url: "/api/inventory/alerts"
+
+  - name: "Inventory Forecasting & Intelligence Flow"
+    flow:
+      - post:
+          url: "/api/auth/admin/login"
+          json:
+            email: "admin@shopsense.com"
+            password: "AdminPassword123!"
+          capture:
+            - json: "$.data.token"
+              as: "adminToken"
+      - get:
+          url: "/api/analytics/vendors/top"
+          headers:
+            Authorization: "Bearer {{ adminToken }}"
+      - get:
+          url: "/api/analytics/sales/growth"
+          headers:
+            Authorization: "Bearer {{ adminToken }}"
