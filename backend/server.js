@@ -68,7 +68,10 @@ securityMiddleware(app);
 // Mount API Docs (Swagger UI)
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-// Serve Executive BI Dashboard HTML directly
+// Serve Executive BI Dashboard & Service Launcher HTML directly
+app.get('/launcher', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'launcher.html'));
+});
 app.get('/bi', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'bi_dashboard.html'));
 });

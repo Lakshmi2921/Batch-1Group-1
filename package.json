@@ -3,8 +3,13 @@
   "version": "1.0.0",
   "description": "ShopSense Multi-Vendor E-Commerce Analytics Platform",
   "scripts": {
-    "start": "cd frontend && npm run dev",
-    "dev": "cd frontend && npm run dev",
-    "open": "cd frontend && npm run dev"
+    "start": "node launcher.js",
+    "launch": "node launcher.js",
+    "dev": "node launcher.js",
+    "open": "node launcher.js",
+    "frontend": "cd frontend && npm run dev",
+    "backend": "cd backend && node server.js",
+    "ai": "cd ai-service && python app.py",
+    "locust": "node locust.js"
   }
 }

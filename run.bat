@@ -9,27 +9,32 @@ echo    Milestone 4 – Full Platform Launcher
 echo  ============================================================
 echo.
 
-echo  [1/5] Starting Node.js Backend API on port 5000...
+echo  [1/6] Starting Node.js Backend API on port 5000...
 start "ShopSense Backend" cmd /k "cd /d "%~dp0backend" && node server.js"
 
 timeout /t 3 /nobreak > nul
 
-echo  [2/5] Starting Locust Load Dashboard on port 8089...
+echo  [2/6] Starting AI / ML Microservice (FastAPI/Python) on port 8000...
+start "ShopSense AI Service" cmd /k "cd /d "%~dp0ai-service" && python app.py"
+
+timeout /t 3 /nobreak > nul
+
+echo  [3/6] Starting Locust Load Dashboard on port 8089...
 start "ShopSense Locust" cmd /k "cd /d "%~dp0" && node locust.js"
 
 timeout /t 2 /nobreak > nul
 
-echo  [3/5] Starting React Frontend on port 5173...
+echo  [4/6] Starting React Frontend on port 5173...
 start "ShopSense Frontend" cmd /k "cd /d "%~dp0frontend" && npm run dev"
 
 timeout /t 3 /nobreak > nul
 
-echo  [4/5] Opening Service Launcher in browser...
-start "" "%~dp0launcher.html"
+echo  [5/6] Opening Service Launcher in browser...
+start "" "http://localhost:5000/launcher"
 
 timeout /t 2 /nobreak > nul
 
-echo  [5/5] Opening BI Dashboard and Test Report...
+echo  [6/6] Opening BI Dashboard and Test Report...
 start "" "%~dp0bi_dashboard.html"
 start "" "%~dp0milestone4_tests.html"
 

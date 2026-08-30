@@ -28,6 +28,7 @@ def get_mongo_db():
 
 
 # ── Health ─────────────────────────────────────────────────────────────────────
+@app.route('/health', methods=['GET'])
 @app.route('/api/health', methods=['GET'])
 def health():
     return jsonify({

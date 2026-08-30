@@ -137,6 +137,15 @@ def root():
 # ─── HTML Dashboard Routes ─────────────────────────────────────────────────────
 _ROOT = Path(__file__).parent.parent.parent  # milestone 2 root
 
+@app.get("/launcher", response_class=HTMLResponse)
+@app.get("/launcher.html", response_class=HTMLResponse)
+def serve_launcher_dashboard():
+    """Serve the Service Launcher Control Tower HTML file."""
+    launcher_path = _ROOT / "launcher.html"
+    if launcher_path.exists():
+        return HTMLResponse(content=launcher_path.read_text(encoding="utf-8"))
+    return HTMLResponse(content="<h1>Launcher not found</h1>", status_code=404)
+
 @app.get("/bi", response_class=HTMLResponse)
 def serve_bi_dashboard():
     """Serve the Executive BI Dashboard HTML file."""
